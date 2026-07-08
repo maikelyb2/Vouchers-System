@@ -61,7 +61,7 @@ export async function updateTransaction(transactionId: string, customerId: strin
   if (!customer) throw new Error("Customer not found.");
 
   const amountDifference = Number(input.amount) - oldTransaction.amount;
-  let newBalance = Number(customer.balance) + amountDifference;
+  const newBalance = Number(customer.balance) + amountDifference;
 
   if (oldTransaction.type === "payment" && newBalance > Number(customer.balance) + oldTransaction.amount) {
     throw new Error("Updated payment exceeds current balance.");

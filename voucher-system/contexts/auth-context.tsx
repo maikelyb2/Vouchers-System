@@ -21,11 +21,10 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [role, setRole] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(auth && firebaseConfigured));
 
   useEffect(() => {
     if (!auth || !firebaseConfigured) {
-      setLoading(false);
       return;
     }
 

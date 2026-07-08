@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AuthGuard } from "@/components/auth/auth-guard";
@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/contexts/auth-context";
 import { createCustomer, deleteCustomer, getCustomers, updateCustomer } from "@/services/customer-service";
-import type { Customer, CustomerInput } from "@/types/customer";
+import type { Customer } from "@/types/customer";
 import { formatCurrency, formatDate } from "@/utils/format";
 import { Plus, Search, Trash2, Pencil } from "lucide-react";
 import { toast } from "react-hot-toast";
@@ -49,17 +49,22 @@ export default function CustomersPage() {
     }
   }, [loading, user, router]);
 
-  const loadCustomers = async () => {
+  const loadCustomers = useCallback(async () => {
+    setLoadingData(true);
     const list = await getCustomers(search);
     setCustomers(list);
     setLoadingData(false);
-  };
+  }, [search]);
 
   useEffect(() => {
     if (!user) return;
-    setLoadingData(true);
-    loadCustomers();
-  }, [search, user]);
+
+    const timer = window.setTimeout(() => {
+      void loadCustomers();
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+  }, [loadCustomers, user]);
 
   const handleOpenCreate = () => {
     setEditingId(null);
