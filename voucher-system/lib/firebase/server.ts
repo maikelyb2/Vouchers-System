@@ -1,4 +1,4 @@
-import { initializeApp, type FirebaseOptions } from "firebase/app";
+import { initializeApp, getApps, type FirebaseOptions } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
@@ -11,8 +11,20 @@ const firebaseConfig: FirebaseOptions = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "",
 };
 
+const firebaseConfigured = Boolean(
+  firebaseConfig.apiKey &&
+    firebaseConfig.authDomain &&
+    firebaseConfig.projectId &&
+    firebaseConfig.appId
+);
+
 export function getServerFirebaseApp() {
-  return initializeApp(firebaseConfig, "voucher-flow-server");
+  if (!firebaseConfigured) {
+    throw new Error("Firebase environment variables are not configured.");
+  }
+
+  const existing = getApps().find((app) => app.name === "voucher-flow-server");
+  return existing ?? initializeApp(firebaseConfig, "voucher-flow-server");
 }
 
 export function getServerFirestore() {
