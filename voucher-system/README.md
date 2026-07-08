@@ -2,6 +2,16 @@ This is a Next.js app for managing voucher sales, customer balances, transaction
 
 ## Local development
 
+On Windows, run the installer script once:
+
+```bat
+install-and-run.cmd
+```
+
+That single file installs dependencies and starts the app.
+
+You can also run it manually:
+
 ```bash
 npm install
 npm run dev
